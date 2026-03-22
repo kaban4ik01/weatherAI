@@ -22,8 +22,7 @@ BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
 
-# У вас в конфиге есть локальный HTTP-прокси:
-# 127.0.0.1:10809
+
 TELEGRAM_PROXY_URL = os.getenv("TELEGRAM_PROXY_URL", "http://127.0.0.1:10809")
 HTTP_PROXY_URL = os.getenv("HTTP_PROXY_URL", "http://127.0.0.1:10809")
 
@@ -114,7 +113,7 @@ async def save_user_request(user_id: int, text: str, parsed: dict, weather: dict
 def extract_json_from_text(text: str) -> dict:
     text = text.strip()
 
-    # если модель зачем-то завернула в ```json
+
     if text.startswith("```"):
         lines = text.splitlines()
         if len(lines) >= 3:
@@ -171,7 +170,7 @@ def validate_parsed_result(parsed: dict, default_city: str) -> dict:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
         raise ValueError("LLM вернула дату не в формате YYYY-MM-DD")
 
-    # проверка что дата вообще существует
+
     datetime.strptime(date_str, "%Y-%m-%d")
 
     return {
@@ -568,7 +567,6 @@ async def main() -> None:
     if not GROQ_API_KEY:
         raise ValueError("Не найдена переменная GROQ_API_KEY в .env")
 
-    # Клиент для Groq
     groq_http_client = httpx.AsyncClient(
         proxy=HTTP_PROXY_URL,
         timeout=60.0,
@@ -579,14 +577,14 @@ async def main() -> None:
         http_client=groq_http_client,
     )
 
-    # Клиент для Open-Meteo
+
     weather_http_client = httpx.AsyncClient(
         proxy=HTTP_PROXY_URL,
         timeout=30.0,
         trust_env=False,
     )
 
-    # Сессия Telegram через локальный HTTP proxy
+
     telegram_session = AiohttpSession(proxy=TELEGRAM_PROXY_URL)
 
     bot = Bot(token=BOT_TOKEN, session=telegram_session)
